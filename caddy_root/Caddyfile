@@ -45,3 +45,23 @@ ingest.lucasgiancola.io {
     tls internal
     reverse_proxy signoz-ingester-1:4318
 }
+
+thenest.lucasgiancola.io {
+    reverse_proxy jellyfin:8096
+}
+
+movies.lucasgiancola.io {
+    reverse_proxy radarr:7878
+}
+
+shows.lucasgiancola.io {
+    reverse_proxy sonarr:8989
+}
+
+idx.lucasgiancola.io {
+    reverse_proxy prowlarr:9696
+}
+
+bit.lucasgiancola.io {
+    reverse_proxy qbittorrent:8080
+}

@@ -9,6 +9,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /usr/bin/docker:/usr/bin/docker
+      - /srv/storage/gha-runner/clubhouse:/mnt/runner-work
 
 #  oneiron_runner:
 #    image: github-runner:2.334.0

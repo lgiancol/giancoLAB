@@ -1,3 +1,8 @@
+(home_only) {
+    @outside not remote_ip 192.168.2.0/24 10.77.0.0/24
+    respond @outside "Forbidden" 403
+}
+
 {
     email lucas@lucasgiancola.io
 }
@@ -23,11 +28,13 @@ budget.lucasgiancola.io {
 }
 
 optimus.lucasgiancola.io {
+    import home_only
     tls internal
     reverse_proxy n8n:5678
 }
 
 portainer.lucasgiancola.io {
+    import home_only
     tls internal
     reverse_proxy portainer:9000
 }
@@ -51,17 +58,25 @@ thenest.lucasgiancola.io {
 }
 
 movies.lucasgiancola.io {
+    import home_only
     reverse_proxy radarr:7878
 }
 
 shows.lucasgiancola.io {
+    import home_only
     reverse_proxy sonarr:8989
 }
 
+request.lucasgiancola.io {
+    reverse_proxy seerr:5055
+}
+
 idx.lucasgiancola.io {
+    import home_only
     reverse_proxy prowlarr:9696
 }
 
 bit.lucasgiancola.io {
-    reverse_proxy qbittorrent:8080
+    import home_only
+    reverse_proxy gluetun:8080
 }

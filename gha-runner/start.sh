@@ -14,6 +14,14 @@ fi
 
 RUNNER_NAME=${RUNNER_NAME:-$(hostname)}
 
+# Prefer per-runner dirs on the host bind mount so scaled replicas don't collide.
+if [ -d /mnt/runner-work ]; then
+  WORK_DIR="/mnt/runner-work/${RUNNER_NAME}"
+  mkdir -p "${WORK_DIR}"
+else
+  WORK_DIR="_work"
+fi
+
 # Determine registration URL and token URL
 if [ -n "$GITHUB_REPOSITORY" ]; then
   # Repository runner
@@ -42,7 +50,7 @@ echo "Configuring runner..."
   --token "${RUNNER_TOKEN}" \
   --name "${RUNNER_NAME}" \
   --labels "${RUNNER_LABELS:-docker}" \
-  --work "_work" \
+  --work "${WORK_DIR}" \
   --unattended \
   --replace
 

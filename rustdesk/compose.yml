@@ -1,0 +1,36 @@
+
+services:
+  hbbs:
+    image: rustdesk/rustdesk-server:latest
+    container_name: rustdesk-hbbs
+    command: hbbs -r rustdesk.lucasgiancola.io:21117
+    network_mode: host
+    volumes:
+      - /srv/storage/rustdesk/data:/root
+#    ports:
+#      - "21115:21115/tcp"
+#      - "21116:21116/tcp"
+#      - "21116:21116/udp"
+#    networks:
+#      - rustdesk
+    restart: unless-stopped
+    depends_on:
+      - hbbr
+
+  hbbr:
+    image: rustdesk/rustdesk-server:latest
+    container_name: rustdesk-hbbr
+    command: hbbr
+    network_mode: host
+    volumes:
+      - /srv/storage/rustdesk/data:/root
+#    ports:
+#      - "21117:21117/tcp"
+#    networks:
+#      - rustdesk
+    restart: unless-stopped
+
+#networks:
+#  rustdesk:
+#    driver: bridge
+

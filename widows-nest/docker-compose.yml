@@ -1,0 +1,126 @@
+services:
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      VPN_SERVICE_PROVIDER: protonvpn
+      VPN_TYPE: wireguard
+      WIREGUARD_PRIVATE_KEY: ${PROTON_WIREGUARD_PRIVATE_KEY:?Private key required}
+      SERVER_COUNTRIES: Canada
+      PORT_FORWARD_ONLY: "on"
+      VPN_PORT_FORWARDING: "on"
+      VPN_PORT_FORWARDING_UP_COMMAND: >-
+        /bin/sh -c 'wget -O- -nv --retry-connrefused
+        --post-data "json={\"listen_port\":{{PORT}},\"current_network_interface\":\"{{VPN_INTERFACE}}\",\"random_port\":false,\"upnp\":false}"
+        http://127.0.0.1:8080/api/v2/app/setPreferences'
+
+      VPN_PORT_FORWARDING_DOWN_COMMAND: >-
+        /bin/sh -c 'wget -O- -nv
+        --post-data "json={\"listen_port\":0,\"current_network_interface\":\"lo\"}"
+        http://127.0.0.1:8080/api/v2/app/setPreferences'
+    volumes:
+      - /srv/appdata/widows-nest/glueton:/gluetun
+    networks:
+      - default
+      - giancolab_internal
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/Toronto
+      WEBUI_PORT: "8080"
+    volumes:
+      - /srv/appdata/widows-nest/qbittorrent:/config
+      - /srv/storage/widows-nest/qbittorrent:/data
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/Toronto
+    volumes:
+      - /srv/appdata/widows-nest/radarr:/config
+      - /srv/storage/widows-nest:/data
+    networks:
+      - default
+      - giancolab_internal
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/Toronto
+    volumes:
+      - /srv/appdata/widows-nest/sonarr:/config
+      - /srv/storage/widows-nest:/data
+    networks:
+      - default
+      - giancolab_internal
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/Toronto
+    volumes:
+      - /srv/appdata/widows-nest/prowlarr:/config
+    networks:
+      - default
+      - giancolab_internal
+    restart: unless-stopped
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    init: true
+    environment:
+      TZ: America/Toronto
+    volumes:
+      - /srv/appdata/widows-nest/seerr:/app/config
+    networks:
+      - default
+      - giancolab_internal
+    restart: unless-stopped
+
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: America/Toronto
+    volumes:
+      - /srv/appdata/widows-nest/jellyfin/:/config
+      - /srv/storage/widows-nest/jellyfin/:/media:ro
+    restart: unless-stopped
+    networks:
+      - default
+      - jellyfin-auth
+      - giancolab_internal
+
+networks:
+  jellyfin-auth:
+    external: true
+  giancolab_internal:
+    external: true

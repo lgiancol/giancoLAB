@@ -1,0 +1,90 @@
+services:
+  beszel:
+    image: henrygd/beszel:latest
+    container_name: beszel
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    environment:
+      APP_URL: ${BESZEL_APP_URL:-https://status.lucasgiancola.io}
+    volumes:
+      - type: bind
+        source: /srv/appdata/beszel/hub
+        target: /beszel_data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /srv/appdata/beszel/socket
+        target: /beszel_socket
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - giancolab_internal
+    healthcheck:
+      test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
+      interval: 120s
+      start_period: 10s
+      timeout: 5s
+      retries: 3
+
+  # Enable after creating an account and adding this server in the hub.
+  beszel-agent:
+    profiles: ["agent"]
+    image: henrygd/beszel-agent:latest
+    container_name: beszel-agent
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+    network_mode: host
+    # Host Docker socket is owned by group 1001 (docker).
+    group_add:
+      - "1001"
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      KEY: ${BESZEL_AGENT_KEY:-}
+      TOKEN: ${BESZEL_AGENT_TOKEN:-}
+    volumes:
+      - type: bind
+        source: /srv/appdata/beszel/agent
+        target: /var/lib/beszel-agent
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /srv/appdata/beszel/socket
+        target: /beszel_socket
+        bind:
+          create_host_path: false
+      # Empty directory on the storage filesystem; no application files exposed.
+      - type: bind
+        source: /srv/storage/beszel
+        target: /extra-filesystems/storage
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "/agent", "health"]
+      interval: 120s
+      start_period: 10s
+      timeout: 5s
+      retries: 3
+
+networks:
+  giancolab_internal:
+    external: true

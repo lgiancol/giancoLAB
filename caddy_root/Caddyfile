@@ -80,3 +80,19 @@ bit.lucasgiancola.io {
     import home_only
     reverse_proxy gluetun:8080
 }
+
+wg.lucasgiancola.io {
+    import home_only
+    reverse_proxy 192.168.2.32:51821
+}
+
+adguard.lucasgiancola.io {
+    import home_only
+    reverse_proxy 192.168.2.32:3001
+}
+
+status.lucasgiancola.io {
+    import home_only
+    tls internal
+    reverse_proxy beszel:8090
+}

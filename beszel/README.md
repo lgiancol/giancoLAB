@@ -20,8 +20,11 @@ The hub writes only its data directory. The agent writes its state and shared
 socket directory. The hub's socket directory mount is read-only.
 
 The agent retains host networking for host network metrics and listens on a
-Unix socket, without an agent TCP port. No privileged mode, host PID access,
-or device mounts are granted. The agent mounts `/var/run/docker.sock:ro`
+Unix socket, without an agent TCP port. No privileged mode or host PID access
+is granted. The NVIDIA-enabled local agent has utility-only GPU access for
+monitoring, with `GPU_COLLECTOR=nvidia-smi`; it cannot use the video/compute
+driver libraries through this grant. The hub and Pi agents have no GPU grant.
+The agent mounts `/var/run/docker.sock:ro`
 and has supplementary group 1001 (the host's Docker socket group) for
 per-container statistics alongside host CPU, memory, disk, and network data.
 The hub has no Docker socket access. The read-only mount does not restrict

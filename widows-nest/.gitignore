@@ -1,1 +1,4 @@
 .env
+.gpu-setup-backup-*/
+.qbittorrent-vpn-supervisor.lock
+__pycache__/

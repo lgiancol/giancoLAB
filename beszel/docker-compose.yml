@@ -36,8 +36,16 @@ services:
   # Enable after creating an account and adding this server in the hub.
   beszel-agent:
     profiles: ["agent"]
-    image: henrygd/beszel-agent:latest
+    image: henrygd/beszel-agent-nvidia:latest
     container_name: beszel-agent
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [utility]
     restart: unless-stopped
     user: "1000:1000"
     read_only: true
@@ -54,6 +62,8 @@ services:
       LISTEN: /beszel_socket/beszel.sock
       KEY: ${BESZEL_AGENT_KEY:-}
       TOKEN: ${BESZEL_AGENT_TOKEN:-}
+      NVIDIA_DRIVER_CAPABILITIES: utility
+      GPU_COLLECTOR: nvidia-smi
     volumes:
       - type: bind
         source: /srv/appdata/beszel/agent

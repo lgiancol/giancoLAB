@@ -1,0 +1,21 @@
+[Unit]
+Description=Keep qBittorrent attached to a healthy Gluetun VPN
+Wants=docker.service network-online.target
+After=docker.service network-online.target
+# No Requires/PartOf: keep supervising across Docker daemon restarts.
+
+[Service]
+Type=exec
+User=@SERVICE_USER@
+Group=@SERVICE_GROUP@
+SupplementaryGroups=docker
+WorkingDirectory=@STACK_DIR@
+ExecStart=/usr/bin/python3 -u /usr/local/libexec/qbittorrent-vpn-supervisor.py --stack-dir @STACK_DIR@
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=120
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -44,7 +44,9 @@ services:
     volumes:
       - /srv/appdata/widows-nest/qbittorrent:/config
       - /srv/storage/widows-nest/qbittorrent:/data
-    restart: unless-stopped
+    # Host systemd supervisor coordinates this service with Gluetun.
+    # Install it with: sudo bash scripts/install-vpn-supervisor.sh
+    restart: "no"
 
   radarr:
     image: lscr.io/linuxserver/radarr:latest
@@ -106,10 +108,13 @@ services:
   jellyfin:
     image: lscr.io/linuxserver/jellyfin:latest
     container_name: jellyfin
+    runtime: nvidia
     environment:
       PUID: "1000"
       PGID: "1000"
       TZ: America/Toronto
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
     volumes:
       - /srv/appdata/widows-nest/jellyfin/:/config
       - /srv/storage/widows-nest/jellyfin/:/media:ro

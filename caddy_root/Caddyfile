@@ -11,10 +11,6 @@ photos.lucasgiancola.io {
     reverse_proxy immich-server:2283
 }
 
-cloud.lucasgiancola.io {
-    reverse_proxy nextcloud-aio-apache:11000
-}
-
 auth.lucasgiancola.io {
     reverse_proxy authentik-server-1:9000
 }
@@ -95,4 +91,10 @@ status.lucasgiancola.io {
     import home_only
     tls internal
     reverse_proxy beszel:8090
+}
+
+chat.lucasgiancola.io {
+    import home_only
+    tls internal
+    reverse_proxy open-webui:8080
 }

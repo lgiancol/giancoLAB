@@ -1,0 +1,4 @@
+# qwen3:4b leaves 5 layers on the CPU unless num_gpu is set.
+# Forcing 37 layers fits this GTX 970 with a few hundred MB free.
+FROM qwen3:4b
+PARAMETER num_gpu 37

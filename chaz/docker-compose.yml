@@ -1,0 +1,44 @@
+# Local model server for the GTX 970 (4GB). Weights live on the large disk.
+# The model unloads after OLLAMA_KEEP_ALIVE so the GPU is free when idle.
+# OLLAMA_GPU_OVERHEAD is 0: the full card is available to the model.
+# OLLAMA_CONTEXT_LENGTH caps KV cache; this card cannot hold a 32k context.
+# Ollama is only reachable on giancolab_internal. Open WebUI is the client.
+services:
+  ollama:
+    # 0.40.16 still ships a CUDA 12 runner. CUDA 13 builds skip this Maxwell GPU.
+    image: ollama/ollama:0.40.16
+    container_name: ollama
+    restart: unless-stopped
+    runtime: nvidia
+    gpus: all
+    environment:
+      TZ: America/Toronto
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      OLLAMA_KEEP_ALIVE: 5m
+      OLLAMA_MAX_LOADED_MODELS: 1
+      OLLAMA_NUM_PARALLEL: 1
+      OLLAMA_CONTEXT_LENGTH: 4096
+      OLLAMA_GPU_OVERHEAD: 0
+    volumes:
+      - /srv/storage/ollama:/root/.ollama
+    networks:
+      - giancolab_internal
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    environment:
+      TZ: America/Toronto
+      OLLAMA_BASE_URL: http://ollama:11434
+    volumes:
+      - /srv/appdata/chaz/open-webui:/app/backend/data
+    networks:
+      - giancolab_internal
+
+networks:
+  giancolab_internal:
+    external: true

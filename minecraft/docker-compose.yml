@@ -1,0 +1,56 @@
+# Fabric (Java Edition 26.3). Friends connect to home.lucasgiancola.io once the
+# router forwards TCP 25565 to 192.168.2.24. That hostname is DNS-only at
+# Cloudflare, which is required: the orange-cloud proxy cannot carry the
+# game protocol. Caddy is not in this path.
+#
+# Mods: add a Modrinth slug under MODRINTH_PROJECTS, or drop a jar in
+# /srv/appdata/minecraft/mods, then recreate the container. Clients need the
+# same Fabric loader and the same client-side mods.
+#
+# Online-mode plus a whitelist. Add a player with:
+#   docker exec minecraft rcon-cli whitelist add PlayerName
+#   docker exec minecraft rcon-cli op PlayerName
+
+name: minecraft
+
+services:
+  minecraft:
+    image: itzg/minecraft-server:java25
+    container_name: minecraft
+    restart: unless-stopped
+    tty: true
+    stdin_open: true
+    stop_grace_period: 1m
+    mem_limit: 1800m
+    ports:
+      - "25565:25565"
+    env_file: .env
+    environment:
+      EULA: "TRUE"
+      TYPE: FABRIC
+      VERSION: "26.3"
+      FABRIC_LOADER_VERSION: "0.20.1"
+      MODRINTH_PROJECTS: |
+        fabric-api
+        lithium
+        ferrite-core
+        xaeros-minimap
+        simple-voice-chat:fabric-2.6.27+26.3
+        explorify
+        repurposed-structures-fabric
+        midnightlib
+      MEMORY: 1280M
+      USE_AIKAR_FLAGS: "true"
+      MAX_PLAYERS: "8"
+      MOTD: "Giancolab"
+      DIFFICULTY: normal
+      MODE: survival
+      VIEW_DISTANCE: "6"
+      SIMULATION_DISTANCE: "4"
+      ONLINE_MODE: "TRUE"
+      ENABLE_WHITELIST: "TRUE"
+      ENFORCE_WHITELIST: "TRUE"
+      ENABLE_RCON: "TRUE"
+      RCON_PASSWORD: ${RCON_PASSWORD}
+    volumes:
+      - /srv/appdata/minecraft:/data

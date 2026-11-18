@@ -23,6 +23,12 @@ budget.lucasgiancola.io {
     reverse_proxy actual-actual_server-1:5006
 }
 
+paperless.lucasgiancola.io {
+    import home_only
+    tls internal
+    reverse_proxy paperless:8000
+}
+
 optimus.lucasgiancola.io {
     import home_only
     tls internal
@@ -79,11 +85,13 @@ bit.lucasgiancola.io {
 
 wg.lucasgiancola.io {
     import home_only
+    tls internal
     reverse_proxy 192.168.2.32:51821
 }
 
 adguard.lucasgiancola.io {
     import home_only
+    tls internal
     reverse_proxy 192.168.2.32:3001
 }
 

@@ -1,0 +1,69 @@
+# Paperless-ngx with PostgreSQL and Valkey.
+# Upstream template: https://github.com/paperless-ngx/paperless-ngx/blob/main/docker/compose/docker-compose.postgres.yml
+# Reachable on the home network through Caddy at https://paperless.lucasgiancola.io
+# (container name: paperless). Caddy reaches it on giancolab_internal.
+
+name: paperless
+
+services:
+  broker:
+    image: docker.io/valkey/valkey:9-alpine
+    container_name: paperless-broker
+    restart: unless-stopped
+    volumes:
+      - /srv/storage/paperless/redis:/data
+
+  db:
+    image: docker.io/library/postgres:18
+    container_name: paperless-db
+    restart: unless-stopped
+    volumes:
+      # Postgres 18 keeps the data directory at /var/lib/postgresql.
+      - /srv/storage/paperless/pgdata:/var/lib/postgresql
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: ${PAPERLESS_DBPASS}
+
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    container_name: paperless
+    restart: unless-stopped
+    depends_on:
+      - db
+      - broker
+    volumes:
+      - /srv/storage/paperless/data:/usr/src/paperless/data
+      - /srv/storage/paperless/media:/usr/src/paperless/media
+      - /srv/storage/paperless/export:/usr/src/paperless/export
+      - /srv/storage/paperless/consume:/usr/src/paperless/consume
+    env_file: docker-compose.env
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBUSER: paperless
+      PAPERLESS_DBPASS: ${PAPERLESS_DBPASS}
+      PAPERLESS_SECRET_KEY: ${PAPERLESS_SECRET_KEY}
+    networks:
+      - default
+      - giancolab_internal
+
+  consume:
+    image: dockurr/samba
+    container_name: paperless-consume
+    restart: unless-stopped
+    environment:
+      NAME: consume
+      USER: paperless
+      PASS: ${SAMBA_PASS}
+      UID: "1000"
+      GID: "1000"
+    ports:
+      - "192.168.2.24:445:445"
+    volumes:
+      - /srv/storage/paperless/consume:/shared
+
+networks:
+  giancolab_internal:
+    external: true

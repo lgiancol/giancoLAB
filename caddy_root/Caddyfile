@@ -110,6 +110,14 @@ prox.lucasgiancola.io {
     }
 }
 
+home.lucasgiancola.io {
+    reverse_proxy 192.168.2.148:80 {
+        header_up -X-Forwarded-For
+        header_up -X-Forwarded-Proto
+        header_up -X-Forwarded-Host
+    }
+}
+
 status.lucasgiancola.io {
     import home_only
     tls internal

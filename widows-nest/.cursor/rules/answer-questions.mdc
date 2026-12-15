@@ -1,0 +1,18 @@
+---
+description: Answer questions before changing anything
+alwaysApply: true
+---
+
+# Answer first
+
+When the user asks a question, answer it. Do not edit files, run setup, or otherwise start the work until they ask for that.
+
+A request can name a task and still be a question. If they are asking how something works, what it is, or whether an approach makes sense, explain and stop. Wait for a later message that asks you to do it.
+
+```text
+User: I want to set up bazarr. How does that work?
+Do: explain Bazarr and how it would fit this stack.
+Don't: edit docker-compose, Caddy, or start containers.
+```
+
+Once they say to go ahead, add it, or make the change, do the work.

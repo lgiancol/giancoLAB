@@ -81,11 +81,6 @@ idx.lucasgiancola.io {
     reverse_proxy prowlarr:9696
 }
 
-subs.lucasgiancola.io {
-    import home_only
-    reverse_proxy bazarr:6767
-}
-
 bit.lucasgiancola.io {
     import home_only
     reverse_proxy gluetun:8080

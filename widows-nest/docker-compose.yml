@@ -92,23 +92,6 @@ services:
       - giancolab_internal
     restart: unless-stopped
 
-  bazarr:
-    image: lscr.io/linuxserver/bazarr:latest
-    container_name: bazarr
-    environment:
-      PUID: "1000"
-      PGID: "1000"
-      TZ: America/Toronto
-    ports:
-      - "6767:6767"
-    volumes:
-      - /srv/appdata/widows-nest/bazarr:/config
-      - /srv/storage/widows-nest:/data
-    networks:
-      - default
-      - giancolab_internal
-    restart: unless-stopped
-
   seerr:
     image: ghcr.io/seerr-team/seerr:latest
     container_name: seerr

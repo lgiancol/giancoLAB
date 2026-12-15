@@ -100,6 +100,16 @@ adguard.lucasgiancola.io {
     reverse_proxy 192.168.2.32:3001
 }
 
+prox.lucasgiancola.io {
+    import home_only
+    tls internal
+    reverse_proxy https://192.168.2.48:8006 {
+        transport http {
+            tls_insecure_skip_verify
+        }
+    }
+}
+
 status.lucasgiancola.io {
     import home_only
     tls internal

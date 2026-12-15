@@ -1,0 +1,16 @@
+# Keeps `import /srv/preview-manager/previews/*.caddy` from failing when no preview
+# is registered. Caddy treats a glob that matches nothing as an error.
+# Leave this file in place.
+#
+# To register a preview, add a sibling file named after the full hostname:
+#
+#   app.preview.lucasgiancola.io.caddy
+#
+# with:
+#
+#   http://app.preview.lucasgiancola.io {
+#       import preview_upstream app:3000
+#   }
+#
+# The upstream container must be attached to the `preview` Docker network.
+# Do not add a tls directive here. The primary Caddy instance terminates TLS.

@@ -1,0 +1,25 @@
+services:
+  preview-caddy:
+    image: caddy:2
+    container_name: preview-caddy
+    restart: unless-stopped
+
+    # Directory mount, not a single-file mount, so replacing Caddyfile
+    # or a preview file is visible without recreating the container.
+    # No published ports. Only the primary Caddy instance, on the web
+    # network, receives public traffic and forwards it here.
+    command: ["/bin/sh", "/srv/preview-manager/caddy-run.sh"]
+    volumes:
+      - ./:/srv/preview-manager:ro
+
+    networks:
+      - web
+      - preview
+
+networks:
+  web:
+    external: true
+  # Dev servers join this network. It is not attached to the host's
+  # public interfaces; reachability is container-to-container only.
+  preview:
+    name: preview

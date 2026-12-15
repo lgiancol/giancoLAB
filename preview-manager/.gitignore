@@ -1,0 +1,3 @@
+# Live routes written by `preview up`. The placeholder stays tracked.
+previews/*
+!previews/_placeholder.caddy

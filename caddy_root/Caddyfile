@@ -5,6 +5,9 @@
 
 {
     email lucas@lucasgiancola.io
+    on_demand_tls {
+        ask http://preview-caddy/caddy-on-demand-ask
+    }
 }
 
 photos.lucasgiancola.io {
@@ -128,4 +131,17 @@ chat.lucasgiancola.io {
     import home_only
     tls internal
     reverse_proxy open-webui:8080
+}
+
+# Development previews. TLS terminates here. preview-caddy is HTTP on the
+# web network and is not published on the host.
+*.preview.lucasgiancola.io {
+    tls {
+        on_demand
+    }
+    reverse_proxy preview-caddy:80 {
+        header_up Host {host}
+        header_up X-Forwarded-Proto https
+        flush_interval -1
+    }
 }

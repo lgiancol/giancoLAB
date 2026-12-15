@@ -1,0 +1,44 @@
+{
+	auto_https off
+	admin localhost:2019
+}
+
+# Use from a preview file. The site address must be http:// so the route
+# stays on port 80. A bare hostname binds port 443 and never sees traffic
+# forwarded by the primary Caddy instance. The filename must be the full
+# hostname plus ".caddy"; a certificate is allowed only when that file exists.
+#
+#   http://app.preview.lucasgiancola.io {
+#       import preview_upstream app:3000
+#   }
+(preview_upstream) {
+	reverse_proxy {args[0]} {
+		header_up Host {host}
+		header_up X-Forwarded-Proto https
+		flush_interval -1
+	}
+}
+
+# Certificate permission check called by the primary Caddy instance.
+# Host-specific so a public request cannot reach it through the proxy.
+http://preview-caddy {
+	handle /caddy-on-demand-ask {
+		@allowed expression {http.request.uri.query.domain}.endsWith(".preview.lucasgiancola.io") && !{http.request.uri.query.domain}.contains("/") && !{http.request.uri.query.domain}.contains("..") && !{http.request.uri.query.domain}.startsWith(".")
+		handle @allowed {
+			@exists file {
+				root /srv/preview-manager/previews
+				try_files {http.request.uri.query.domain}.caddy
+			}
+			respond @exists 204
+			respond 404
+		}
+		respond 404
+	}
+	respond 404
+}
+
+import /srv/preview-manager/previews/*.caddy
+
+:80 {
+	respond "No preview configured for {http.request.host}" 404
+}

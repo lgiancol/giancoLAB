@@ -58,5 +58,5 @@ if [ -z "${compose_file}" ]; then
 fi
 
 echo "Scaling ${resolved_service} (${compose_file}) to ${SCALE_TO}..."
-docker compose -f "${compose_file}" up -d --scale "${resolved_service}=${SCALE_TO}"
+docker compose -f "${compose_file}" up -d --no-recreate --scale "${resolved_service}=${SCALE_TO}"
 echo "Done."
